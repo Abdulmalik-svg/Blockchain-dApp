@@ -156,6 +156,12 @@
       cursor: pointer;
       font-size: 15px;
       transition: all 0.3s ease;
+      position: relative;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -163,7 +169,7 @@
       color: white;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: linear-gradient(135deg, #4f46e5, #2563eb);
       transform: scale(1.03);
     }
@@ -173,7 +179,7 @@
       color: #1e293b;
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background: #cbd5e1;
     }
 
@@ -182,7 +188,7 @@
       color: white;
     }
 
-    .btn-danger:hover {
+    .btn-danger:hover:not(:disabled) {
       background: #dc2626;
     }
 
@@ -203,6 +209,55 @@
     .footer a {
       color: #2563eb;
       text-decoration: none;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .spinner-dark {
+      border-color: rgba(0, 0, 0, 0.2);
+      border-top-color: #1e293b;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .owner-info {
+      background: #fef3c7;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 13px;
+      color: #92400e;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 13px;
+      color: #991b1b;
+    }
+
+    .success-msg {
+      background: #d1fae5;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 13px;
+      color: #065f46;
     }
   </style>
 </head>
@@ -250,6 +305,8 @@
     <button class="btn-secondary" id="fundButton" disabled> Fund</button>
     <button class="btn-danger" id="withdrawButton" disabled> Withdraw (Owner)</button>
 
+    <div id="messageBox"></div>
+
     <p style="margin-top:20px;">Contract:
       <a href="https://sepolia.etherscan.io/address/0x1Ef91465A3cEefdc83cbccAcE73e6254dC023a68" target="_blank" style="color:#2563eb;">View on Etherscan ↗</a>
     </p>
@@ -268,51 +325,182 @@
     const fundButton = document.getElementById("fundButton")
     const contractBalance = document.getElementById("contractBalance")
     const networkStatus = document.getElementById("networkStatus")
+    const messageBox = document.getElementById("messageBox")
+
+    let currentAccount = null
 
     connectButton.onclick = connect
     fundButton.onclick = fund
     withdrawButton.onclick = withdraw
 
+    // Show message helper
+    function showMessage(message, type = 'info') {
+      const className = type === 'error' ? 'error-msg' : type === 'success' ? 'success-msg' : 'owner-info'
+      messageBox.innerHTML = `<div class="${className}">${message}</div>`
+      if (type === 'success') {
+        setTimeout(() => { messageBox.innerHTML = '' }, 5000)
+      }
+    }
+
+    // Clear message
+    function clearMessage() {
+      messageBox.innerHTML = ''
+    }
+
     async function connect() {
       if (typeof window.ethereum !== "undefined") {
-        await ethereum.request({ method: "eth_requestAccounts" })
-        connectButton.textContent = "✅ Connected"
-        fundButton.disabled = false
-        const provider = new ethers.BrowserProvider(window.ethereum)
-        const network = await provider.getNetwork()
-        networkStatus.textContent = network.name
-        getBalance()
+        try {
+          // Show loading spinner
+          connectButton.innerHTML = '<span class="spinner"></span>Connecting...'
+          connectButton.disabled = true
+          clearMessage()
+
+          // Simulate 3 second delay
+          await new Promise(resolve => setTimeout(resolve, 3000))
+
+          const accounts = await ethereum.request({ method: "eth_requestAccounts" })
+          currentAccount = accounts[0]
+          
+          connectButton.innerHTML = "✅ Connected"
+          fundButton.disabled = false
+          
+          const provider = new ethers.BrowserProvider(window.ethereum)
+          const network = await provider.getNetwork()
+          networkStatus.textContent = network.name
+
+          // Check if connected account is the owner
+          await checkOwner()
+          
+          await getBalance()
+        } catch (error) {
+          console.error(error)
+          connectButton.innerHTML = "🦊 Connect Wallet"
+          connectButton.disabled = false
+          showMessage("Failed to connect wallet: " + error.message, 'error')
+        }
       } else {
-        alert("Please install MetaMask")
+        showMessage("Please install MetaMask to use this DApp", 'error')
+      }
+    }
+
+    async function checkOwner() {
+      try {
+        const provider = new ethers.BrowserProvider(window.ethereum)
+        const contract = new ethers.Contract(contractAddress, abi, provider)
+        const owner = await contract.getOwner()
+        
+        if (currentAccount && owner.toLowerCase() === currentAccount.toLowerCase()) {
+          withdrawButton.disabled = false
+          showMessage("✓ You are the contract owner. Withdraw enabled.", 'success')
+        } else {
+          withdrawButton.disabled = true
+          showMessage(`Contract Owner: ${owner.slice(0, 6)}...${owner.slice(-4)}`, 'info')
+        }
+      } catch (error) {
+        console.error("Error checking owner:", error)
+        showMessage("Could not verify owner status", 'error')
       }
     }
 
     async function fund() {
       const ethAmount = document.getElementById("ethAmount").value
-      const provider = new ethers.BrowserProvider(window.ethereum)
-      const signer = await provider.getSigner()
-      const contract = new ethers.Contract(contractAddress, abi, signer)
-      const tx = await contract.fund({ value: ethers.parseEther(ethAmount) })
-      await tx.wait(1)
-      alert(`Funded ${ethAmount} ETH successfully!`)
-      getBalance()
+      
+      // Validate input
+      if (!ethAmount || ethAmount.trim() === "") {
+        showMessage("Please enter an amount to fund", 'error')
+        return
+      }
+      
+      if (isNaN(ethAmount) || parseFloat(ethAmount) <= 0) {
+        showMessage("Please enter a valid positive number", 'error')
+        return
+      }
+
+      try {
+        // Show loading spinner
+        fundButton.innerHTML = '<span class="spinner spinner-dark"></span>Processing...'
+        fundButton.disabled = true
+        clearMessage()
+
+        const provider = new ethers.BrowserProvider(window.ethereum)
+        const signer = await provider.getSigner()
+        const contract = new ethers.Contract(contractAddress, abi, signer)
+        
+        const tx = await contract.fund({ value: ethers.parseEther(ethAmount) })
+        
+        showMessage("Transaction submitted! Waiting for confirmation...", 'info')
+        
+        await tx.wait(1)
+        
+        showMessage(`Successfully funded ${ethAmount} ETH! 🎉`, 'success')
+        document.getElementById("ethAmount").value = ""
+        
+        await getBalance()
+      } catch (error) {
+        console.error(error)
+        showMessage("Funding failed: " + (error.reason || error.message), 'error')
+      } finally {
+        fundButton.innerHTML = " Fund"
+        fundButton.disabled = false
+      }
     }
 
     async function withdraw() {
-      const provider = new ethers.BrowserProvider(window.ethereum)
-      const signer = await provider.getSigner()
-      const contract = new ethers.Contract(contractAddress, abi, signer)
-      const tx = await contract.withdraw()
-      await tx.wait(1)
-      alert("Funds withdrawn successfully!")
-      getBalance()
+      try {
+        // Show loading spinner
+        withdrawButton.innerHTML = '<span class="spinner"></span>Processing...'
+        withdrawButton.disabled = true
+        clearMessage()
+
+        const provider = new ethers.BrowserProvider(window.ethereum)
+        const signer = await provider.getSigner()
+        const contract = new ethers.Contract(contractAddress, abi, signer)
+        
+        const tx = await contract.withdraw()
+        
+        showMessage("Withdrawal submitted! Waiting for confirmation...", 'info')
+        
+        await tx.wait(1)
+        
+        showMessage("Funds withdrawn successfully! 💰", 'success')
+        
+        await getBalance()
+      } catch (error) {
+        console.error(error)
+        showMessage("Withdrawal failed: " + (error.reason || error.message), 'error')
+      } finally {
+        withdrawButton.innerHTML = " Withdraw (Owner)"
+        withdrawButton.disabled = !currentAccount || !(await isOwner())
+      }
+    }
+
+    async function isOwner() {
+      try {
+        const provider = new ethers.BrowserProvider(window.ethereum)
+        const contract = new ethers.Contract(contractAddress, abi, provider)
+        const owner = await contract.getOwner()
+        return currentAccount && owner.toLowerCase() === currentAccount.toLowerCase()
+      } catch {
+        return false
+      }
     }
 
     async function getBalance() {
-      const provider = new ethers.BrowserProvider(window.ethereum)
-      const balance = await provider.getBalance(contractAddress)
-      contractBalance.textContent = parseFloat(ethers.formatEther(balance)).toFixed(4) + " ETH"
+      try {
+        const provider = new ethers.BrowserProvider(window.ethereum)
+        const balance = await provider.getBalance(contractAddress)
+        contractBalance.textContent = parseFloat(ethers.formatEther(balance)).toFixed(4) + " ETH"
+      } catch (error) {
+        console.error("Error getting balance:", error)
+      }
     }
+
+    // Auto-refresh balance every 10 seconds if connected
+    setInterval(async () => {
+      if (currentAccount) {
+        await getBalance()
+      }
+    }, 10000)
   </script>
 </body>
 </html>
