@@ -1,331 +1,512 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shadow FundMe - Decentralized Crowdfunding</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shadow FundMe - Decentralized Crowdfunding</title>
+    
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
-  <style>
-    @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap");
+        /* DARK THEME COLORS */
+        :root {
+            --color-dark-bg: #111827; /* Near black background */
+            --color-dark-card: #1f2937; /* Darker gray for cards */
+            --color-dark-border: #374151;
+            --color-text-light: #f3f4f6; /* Light text for readability */
+            --color-text-muted: #9ca3af;
+            --color-primary-600: #818cf8; /* Lightened primary blue for contrast */
+            --color-primary-500: #a5b4fc;
+            --color-success: #34d399;
+            --color-error: #f87171;
+            --color-info: #fcd34d;
+            --color-progress-bg: #374151; /* Darker background for progress track */
+        }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    body {
-      font-family: "Poppins", sans-serif;
-      background: linear-gradient(180deg, #f8fafc, #e2e8f0);
-      color: #1e293b;
-      line-height: 1.6;
-      min-height: 100vh;
-    }
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: var(--color-dark-bg);
+            color: var(--color-text-light);
+            min-height: 100vh;
+        }
 
-    /* HERO SECTION */
-    header {
-      text-align: center;
-      padding: 100px 20px 60px;
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
-      color: white;
-      box-shadow: 0 4px 25px rgba(99, 102, 241, 0.3);
-    }
+        /* UTILITIES */
+        .container-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* HEADER/HERO SECTION */
+        header {
+            padding: 120px 20px 100px;
+            text-align: center;
+            /* Subtler dark gradient for the hero section */
+            background: linear-gradient(135deg, #1d4ed8 0%, #4c1d95 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        header h1 {
+            font-size: 54px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
 
-    header h1 {
-      font-size: 44px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      letter-spacing: 1px;
-    }
+        header p {
+            font-size: 18px;
+            color: var(--color-primary-500);
+            max-width: 700px;
+            margin: auto;
+        }
 
-    header p {
-      font-size: 18px;
-      color: #e0e7ff;
-      max-width: 600px;
-      margin: 0 auto;
-    }
+        /* MAIN CONTENT AND LAYOUT */
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            padding-top: 50px;
+            margin-top: -80px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* GENERAL CARD STYLE */
+        .project-info-card,
+        .app-card {
+            background: var(--color-dark-card);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--color-dark-border);
+        }
 
-    /* ABOUT SECTION */
-    .about {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      padding: 80px 10%;
-      gap: 40px;
-      background: white;
-      border-radius: 24px;
-      box-shadow: 0 8px 30px rgba(99, 102, 241, 0.1);
-      margin-top: -40px;
-    }
+        /* PROJECT INFO CARD (About/Guide) */
+        .project-info-card {
+            flex: 2;
+            min-width: 300px;
+        }
 
-    .about-text {
-      flex: 1;
-      min-width: 300px;
-    }
+        .project-info-card h2 {
+            font-size: 32px;
+            color: var(--color-primary-600);
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--color-dark-border);
+            padding-bottom: 10px;
+        }
+        
+        /* --- PROGRESS BAR STYLES --- */
+        .progress-container {
+            margin: 0 0 30px 0;
+            text-align: left;
+        }
+        
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--color-text-light);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
 
-    .about-text h2 {
-      color: #2563eb;
-      font-size: 26px;
-      margin-bottom: 15px;
-    }
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: var(--color-progress-bg);
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
 
-    .about-text p {
-      color: #334155;
-      font-size: 16px;
-    }
+        .progress-fill {
+            height: 100%;
+            width: 0%; /* Initial width */
+            background-color: var(--color-success);
+            transition: width 0.8s ease-in-out;
+            border-radius: 5px;
+        }
+        /* --- END PROGRESS BAR STYLES --- */
 
-    .about-guide {
-      flex: 1;
-      min-width: 300px;
-      background: #eff6ff;
-      padding: 25px;
-      border-radius: 16px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
-    }
 
-    .about-guide h3 {
-      color: #1e40af;
-      margin-bottom: 10px;
-    }
+        .about-text p {
+            font-size: 16px;
+            color: var(--color-text-muted);
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
 
-    .about-guide ul {
-      list-style: none;
-      padding-left: 10px;
-    }
+        .about-guide {
+            background: #374151; 
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid #4b5563;
+        }
 
-    .about-guide li {
-      margin-bottom: 10px;
-      color: #1e293b;
-    }
+        .about-guide h3 {
+            color: var(--color-primary-500);
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
 
-    .about-guide a {
-      color: #2563eb;
-      text-decoration: none;
-    }
+        .about-guide ul {
+            list-style: none;
+            padding-left: 0;
+        }
 
-    /* APP CONTAINER */
-    .container {
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 10px 40px rgba(99, 102, 241, 0.15);
-      padding: 40px;
-      width: 90%;
-      max-width: 520px;
-      margin: 60px auto;
-      text-align: center;
-      transition: all 0.3s ease;
-    }
+        .about-guide li {
+            margin-bottom: 8px;
+            color: var(--color-text-light);
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .about-guide li::before {
+            content: "•";
+            color: var(--color-primary-600);
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-right: 5px;
+            font-size: 1.2em;
+        }
 
-    .logo {
-      font-size: 50px;
-      margin-bottom: 10px;
-    }
+        .about-guide a {
+            color: var(--color-primary-500);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
 
-    h1 {
-      font-size: 26px;
-      color: #1e40af;
-      margin-bottom: 10px;
-    }
+        .about-guide a:hover {
+            color: var(--color-primary-600);
+            text-decoration: underline;
+        }
 
-    .subtitle {
-      color: #475569;
-      margin-bottom: 25px;
-    }
+        /* FUNDING APP CARD */
+        .app-card {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+            height: fit-content;
+            padding: 30px;
+        }
 
-    input {
-      width: 100%;
-      padding: 12px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      border-radius: 10px;
-      color: #1e293b;
-      margin-bottom: 20px;
-      font-size: 15px;
-    }
+        .app-card h2 {
+            font-size: 28px;
+            color: var(--color-primary-600);
+            margin-bottom: 8px;
+        }
 
-    input:focus {
-      outline: 2px solid #6366f1;
-    }
+        .app-card .subtitle {
+            font-size: 14px;
+            color: var(--color-text-muted);
+            margin-bottom: 25px;
+        }
 
-    button {
-      border: none;
-      padding: 14px 18px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 15px;
-      transition: all 0.3s ease;
-      position: relative;
-    }
+        /* STATUS BADGES */
+        .status-bar {
+            background: #374151; /* Slightly lighter background for stats block */
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+            text-align: left;
+            border: 1px solid var(--color-dark-border);
+        }
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+        .status-bar > div {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            padding: 5px 0;
+            border-bottom: 1px dashed #4b5563;
+        }
+        
+        .status-bar > div:last-child {
+            border-bottom: none;
+        }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #6366f1, #3b82f6);
-      color: white;
-    }
+        .status-label {
+            color: var(--color-text-muted);
+        }
+        
+        .status-value {
+            font-weight: 600;
+            color: var(--color-text-light);
+        }
+        
+        /* INPUT */
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--color-dark-border);
+            background: #111827; /* Use main background for input */
+            color: var(--color-text-light);
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 16px;
+            transition: 0.2s;
+            text-align: center;
+        }
 
-    .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #4f46e5, #2563eb);
-      transform: scale(1.03);
-    }
+        input::placeholder {
+            color: var(--color-text-muted);
+        }
 
-    .btn-secondary {
-      background: #e2e8f0;
-      color: #1e293b;
-    }
+        input:focus {
+            outline: none;
+            border-color: var(--color-primary-600);
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.4); /* Blue glow */
+        }
 
-    .btn-secondary:hover:not(:disabled) {
-      background: #cbd5e1;
-    }
+        /* BUTTONS */
+        button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.25s ease-out;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
 
-    .btn-danger {
-      background: #ef4444;
-      color: white;
-    }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
 
-    .btn-danger:hover:not(:disabled) {
-      background: #dc2626;
-    }
+        .btn-connect {
+            background: var(--color-dark-card);
+            color: var(--color-primary-600);
+            border: 2px solid var(--color-primary-600);
+            margin-bottom: 15px;
+        }
 
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 15px;
-      color: #475569;
-    }
+        .btn-connect:hover:not(:disabled) {
+            background: var(--color-dark-bg);
+            border-color: var(--color-primary-500);
+            transform: translateY(-2px);
+        }
+        
+        .btn-connect.connected {
+            background: var(--color-success);
+            color: var(--color-dark-bg);
+            border: 2px solid #16a34a;
+        }
 
-    .footer {
-      text-align: center;
-      margin: 60px 0 20px;
-      font-size: 13px;
-      color: #64748b;
-    }
+        .btn-primary {
+            /* Bold purple/blue gradient */
+            background: linear-gradient(135deg, #4f46e5, #9333ea);
+            color: white;
+            box-shadow: 0 4px 15px rgba(147, 51, 234, 0.4);
+        }
 
-    .footer a {
-      color: #2563eb;
-      text-decoration: none;
-    }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(147, 51, 234, 0.5);
+        }
 
-    /* Loading Spinner */
-    .spinner {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-right: 8px;
-      vertical-align: middle;
-    }
+        .action-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .btn-danger {
+            background: var(--color-error);
+            color: white;
+            flex-grow: 1;
+        }
+        
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+        
+        /* FOOTER LINK */
+        .etherscan-link {
+            display: block;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--color-text-muted);
+        }
 
-    .spinner-dark {
-      border-color: rgba(0, 0, 0, 0.2);
-      border-top-color: #1e293b;
-    }
+        .etherscan-link a {
+            color: var(--color-primary-600);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        /* FEEDBACK MESSAGES */
+        .message-box {
+            min-height: 40px;
+        }
+        .success-msg, .error-msg, .info-msg {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+            text-align: left;
+        }
+        /* Specific dark theme message colors */
+        .success-msg { background: #042f2e; color: var(--color-success); border: 1px solid #10b981; }
+        .error-msg { background: #3f1519; color: var(--color-error); border: 1px solid #fca5a5; }
+        .info-msg { background: #3d2e0a; color: var(--color-info); border: 1px solid #fde047; }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
 
-    .owner-info {
-      background: #fef3c7;
-      padding: 10px;
-      border-radius: 8px;
-      margin-top: 15px;
-      font-size: 13px;
-      color: #92400e;
-    }
+        /* SPINNER (Ensure spinner is visible against dark button) */
+        .spinner {
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
 
-    .error-msg {
-      background: #fee2e2;
-      padding: 10px;
-      border-radius: 8px;
-      margin-top: 15px;
-      font-size: 13px;
-      color: #991b1b;
-    }
-
-    .success-msg {
-      background: #d1fae5;
-      padding: 10px;
-      border-radius: 8px;
-      margin-top: 15px;
-      font-size: 13px;
-      color: #065f46;
-    }
-  </style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* RESPONSIVENESS */
+        @media (max-width: 900px) {
+            .main-content {
+                display: block;
+                padding-top: 30px;
+            }
+            .project-info-card, .app-card {
+                margin-bottom: 30px;
+            }
+            header h1 {
+                font-size: 42px;
+            }
+        }
+    </style>
 </head>
 
 <body>
-  <header>
-    <h1> Shadow FundMe</h1>
-    <p>Empowering projects through transparent, decentralized crowdfunding.</p>
-  </header>
 
-  <section class="about">
-    <div class="about-text">
-      <h2>About the Project</h2>
-      <p>
-        Shadow FundMe is a decentralized crowdfunding platform built on the Ethereum Sepolia testnet.
-        It allows users to support ideas, creators, and innovations directly using smart contracts — 
-        no intermediaries, no limits. All transactions are transparent and verifiable on the blockchain.
-      </p>
+<header>
+    <div class="container-wrapper">
+        <h1>Shadow FundMe</h1>
+        <p>Transparent, decentralized crowdfunding powered by **Ethereum** smart contracts on the Sepolia testnet.</p>
+        
+    </div>
+</header>
+
+<main class="container-wrapper main-content">
+    
+    <div class="project-info-card">
+        <div class="about-text">
+            <h2>About the Project</h2>
+            
+            <div class="progress-container">
+                <div class="progress-labels">
+                    <span id="progressCurrent">Funded: 0.00 ETH</span>
+                    <span id="progressGoal">Goal: 10.00 ETH</span> <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <p>
+                Shadow FundMe is a fully decentralized crowdfunding platform. It leverages smart contracts to ensure 
+                transparency and security, removing the need for a central intermediary. All funds are held in the contract 
+                until the owner initiates a withdrawal, making the process **trustless and permissionless**.
+            </p>
+        </div>
+
+        <div class="about-guide">
+            <h3>Start Funding in 4 Steps</h3>
+            <ul>
+                <li>Install the <a href="https://metamask.io" target="_blank">🦊 MetaMask Wallet</a></li>
+                <li>Switch your network to **Sepolia Test Network**</li>
+                <li>Get free Sepolia ETH from a <a href="https://sepoliafaucet.com" target="_blank">💧 Faucet</a></li>
+                <li>Click **Connect Wallet** and fund your desired amount!</li>
+            </ul>
+        </div>
     </div>
 
-    <div class="about-guide">
-      <h3>How to Get Sepolia ETH for Testing</h3>
-      <ul>
-        <li>💼 Install <a href="https://metamask.io/download.html" target="_blank">MetaMask</a> browser extension.</li>
-        <li>🌐 Switch your network to <b>Sepolia Test Network</b>.</li>
-        <li>🪙 Visit <a href="https://sepoliafaucet.com" target="_blank">Sepolia Faucet</a> to request free ETH.</li>
-        <li>🚀 Wait a few minutes, then refresh your balance in MetaMask.</li>
-      </ul>
+    <div class="app-card">
+        <div class="logo" style="font-size: 40px; margin-bottom: 15px;">🔗</div>
+        <h2>Connect & Fund</h2>
+        <p class="subtitle">Interact with the decentralized smart contract.</p>
+
+        <div class="status-bar">
+            <div>
+                <span class="status-label">Contract Balance:</span>
+                <span id="contractBalance" class="status-value">0.00 ETH</span>
+            </div>
+            <div>
+                <span class="status-label">Connected Network:</span>
+                <span id="networkStatus" class="status-value">Not Connected</span>
+            </div>
+        </div>
+
+        <input type="number" id="ethAmount" placeholder="Enter ETH amount (e.g., 0.05)" step="0.001" min="0.001" />
+
+        <button class="btn-connect" id="connectButton">🦊 Connect Wallet</button>
+
+        <button class="btn-primary" id="fundButton" disabled>💸 Fund Project</button>
+        
+        <div class="action-group">
+            <button class="btn-danger" id="withdrawButton" disabled style="display: none;">🔐 Withdraw Funds (Owner Only)</button>
+        </div>
+
+        <div id="messageBox" class="message-box"></div>
+
+        <p class="etherscan-link">
+            <a href="https://sepolia.etherscan.io/address/0x1Ef91465A3cEefdc83cbccAcE73e6254dC023a68" target="_blank">
+                View Smart Contract Details on Etherscan ↗
+            </a>
+        </p>
     </div>
-  </section>
 
-  <div class="container">
-    <div class="logo">🌐</div>
-    <h1>Shadow FundMe DApp</h1>
-    <p class="subtitle">Interact with our smart contract below</p>
+</main>
 
-    <div class="status-bar">
-      <div>Balance: <span id="contractBalance">0.00 ETH</span></div>
-      <div>Network: <span id="networkStatus">Not Connected</span></div>
-    </div>
+<div class="footer" style="text-align: center; margin: 50px 0 20px; font-size: 13px; color: var(--color-text-muted);">
+    Built by Shadow Devs · Powered by <a href="https://ethereum.org" target="_blank" style="color: var(--color-primary-600); text-decoration: none;">Ethereum</a>
+</div>
 
-    <input type="number" id="ethAmount" placeholder="Enter ETH amount" step="0.001" min="0.001" />
-    <button class="btn-primary" id="connectButton">🦊 Connect Wallet</button>
-    <br /><br />
-    <button class="btn-secondary" id="fundButton" disabled> Fund</button>
-    <button class="btn-danger" id="withdrawButton" disabled> Withdraw (Owner)</button>
-
-    <div id="messageBox"></div>
-
-    <p style="margin-top:20px;">Contract:
-      <a href="https://sepolia.etherscan.io/address/0x1Ef91465A3cEefdc83cbccAcE73e6254dC023a68" target="_blank" style="color:#2563eb;">View on Etherscan ↗</a>
-    </p>
-  </div>
-
-  <div class="footer">
-    Built with ❤️ by Shadow Devs | Powered by <a href="https://ethereum.org/en/developers/" target="_blank">Ethereum</a>
-  </div>
-
-  <script type="module">
+<script type="module">
+    // *** JAVASCRIPT LOGIC UPDATED FOR PROGRESS BAR ***
+    
+    // (Assume 'ethers-6.7.esm.min.js' and 'constants.js' are available in the same directory)
     import { ethers } from "./ethers-6.7.esm.min.js"
     import { abi, contractAddress } from "./constants.js"
 
+    // New element references for Progress Bar
+    const progressFill = document.getElementById("progressFill")
+    const progressPercent = document.getElementById("progressPercent")
+    const progressCurrent = document.getElementById("progressCurrent")
+    const progressGoal = document.getElementById("progressGoal")
+
+    // Define the funding goal (You can make this dynamic later if the contract supports it)
+    const FUNDING_GOAL_ETH = 10.00 
+    progressGoal.textContent = `Goal: ${FUNDING_GOAL_ETH.toFixed(2)} ETH`
+
+    // Existing element references
     const connectButton = document.getElementById("connectButton")
-    const withdrawButton = document.getElementById("withdrawButton")
     const fundButton = document.getElementById("fundButton")
+    const withdrawButton = document.getElementById("withdrawButton")
     const contractBalance = document.getElementById("contractBalance")
     const networkStatus = document.getElementById("networkStatus")
     const messageBox = document.getElementById("messageBox")
+    const ethAmount = document.getElementById("ethAmount") 
 
     let currentAccount = null
 
@@ -333,174 +514,177 @@
     fundButton.onclick = fund
     withdrawButton.onclick = withdraw
 
-    // Show message helper
-    function showMessage(message, type = 'info') {
-      const className = type === 'error' ? 'error-msg' : type === 'success' ? 'success-msg' : 'owner-info'
-      messageBox.innerHTML = `<div class="${className}">${message}</div>`
-      if (type === 'success') {
-        setTimeout(() => { messageBox.innerHTML = '' }, 5000)
-      }
+    function showMessage(msg, type="info") {
+        const cls = type === "success" ? "success-msg" : type === "error" ? "error-msg" : "info-msg"
+        messageBox.innerHTML = `<div class="${cls}">${msg}</div>`
+    }
+    
+    // Function to update the progress bar display
+    function updateProgressBar(currentBalance) {
+        const balance = parseFloat(currentBalance)
+        const percent = Math.min(100, (balance / FUNDING_GOAL_ETH) * 100)
+
+        progressFill.style.width = `${percent}%`
+        progressPercent.textContent = `${percent.toFixed(1)}%`
+        progressCurrent.textContent = `Funded: ${balance.toFixed(4)} ETH`
+
+        // Optional: Change label if goal is met
+        if (percent >= 100) {
+            progressGoal.textContent = `Goal Met! 🎉`
+        } else {
+            progressGoal.textContent = `Goal: ${FUNDING_GOAL_ETH.toFixed(2)} ETH`
+        }
     }
 
-    // Clear message
-    function clearMessage() {
-      messageBox.innerHTML = ''
-    }
 
     async function connect() {
-      if (typeof window.ethereum !== "undefined") {
+        if (!window.ethereum) return showMessage("Install MetaMask to continue", "error")
+
+        connectButton.innerHTML = `<span class="spinner"></span>Connecting...`
+        connectButton.disabled = true
+        messageBox.innerHTML = "" 
+
         try {
-          // Show loading spinner
-          connectButton.innerHTML = '<span class="spinner"></span>Connecting...'
-          connectButton.disabled = true
-          clearMessage()
+            const accounts = await ethereum.request({ method: "eth_requestAccounts" })
+            currentAccount = accounts[0]
 
-          // Simulate 3 second delay
-          await new Promise(resolve => setTimeout(resolve, 3000))
+            connectButton.innerHTML = `🟢 ${currentAccount.slice(0,6)}...${currentAccount.slice(-4)}`
+            connectButton.classList.add("connected")
+            fundButton.disabled = false
+            showMessage("Wallet connected successfully!", "success")
 
-          const accounts = await ethereum.request({ method: "eth_requestAccounts" })
-          currentAccount = accounts[0]
-          
-          connectButton.innerHTML = "✅ Connected"
-          fundButton.disabled = false
-          
-          const provider = new ethers.BrowserProvider(window.ethereum)
-          const network = await provider.getNetwork()
-          networkStatus.textContent = network.name
+            const provider = new ethers.BrowserProvider(window.ethereum)
+            const network = await provider.getNetwork()
+            networkStatus.textContent = network.name
 
-          // Check if connected account is the owner
-          await checkOwner()
-          
-          await getBalance()
+            await getBalance()
+            await checkOwner()
+            
+            // Listen for account change
+            window.ethereum.on('accountsChanged', (newAccounts) => {
+                if(newAccounts.length > 0) {
+                    currentAccount = newAccounts[0];
+                    connectButton.innerHTML = `🟢 ${currentAccount.slice(0,6)}...${currentAccount.slice(-4)}`
+                    checkOwner();
+                    showMessage(`Account changed to ${currentAccount.slice(0,6)}...${currentAccount.slice(-4)}`, "info")
+                } else {
+                    // Disconnected
+                    currentAccount = null;
+                    connectButton.innerHTML = `🦊 Connect Wallet`;
+                    connectButton.classList.remove("connected");
+                    fundButton.disabled = true;
+                    withdrawButton.disabled = true;
+                    withdrawButton.style.display = 'none'; // Hide owner button
+                    showMessage("Wallet disconnected", "info")
+                }
+            });
+
         } catch (error) {
-          console.error(error)
-          connectButton.innerHTML = "🦊 Connect Wallet"
-          connectButton.disabled = false
-          showMessage("Failed to connect wallet: " + error.message, 'error')
+            showMessage(`Connection failed: ${error.message || "User rejected connection"}`, "error")
+            connectButton.innerHTML = `🦊 Connect Wallet`
+            connectButton.disabled = false
+            connectButton.classList.remove("connected")
         }
-      } else {
-        showMessage("Please install MetaMask to use this DApp", 'error')
-      }
-    }
-
-    async function checkOwner() {
-      try {
-        const provider = new ethers.BrowserProvider(window.ethereum)
-        const contract = new ethers.Contract(contractAddress, abi, provider)
-        const owner = await contract.getOwner()
-        
-        if (currentAccount && owner.toLowerCase() === currentAccount.toLowerCase()) {
-          withdrawButton.disabled = false
-          showMessage("✓ You are the contract owner. Withdraw enabled.", 'success')
-        } else {
-          withdrawButton.disabled = true
-          showMessage(`Contract Owner: ${owner.slice(0, 6)}...${owner.slice(-4)}`, 'info')
-        }
-      } catch (error) {
-        console.error("Error checking owner:", error)
-        showMessage("Could not verify owner status", 'error')
-      }
     }
 
     async function fund() {
-      const ethAmount = document.getElementById("ethAmount").value
-      
-      // Validate input
-      if (!ethAmount || ethAmount.trim() === "") {
-        showMessage("Please enter an amount to fund", 'error')
-        return
-      }
-      
-      if (isNaN(ethAmount) || parseFloat(ethAmount) <= 0) {
-        showMessage("Please enter a valid positive number", 'error')
-        return
-      }
+        const amount = ethAmount.value
+        if (!amount || parseFloat(amount) <= 0) return showMessage("Please enter a valid amount of ETH to fund", "error")
+        if (!currentAccount) return showMessage("Please connect your wallet first", "error")
 
-      try {
-        // Show loading spinner
-        fundButton.innerHTML = '<span class="spinner spinner-dark"></span>Processing...'
+        fundButton.innerHTML = `<span class="spinner"></span>Processing...`
         fundButton.disabled = true
-        clearMessage()
+        messageBox.innerHTML = "" 
 
-        const provider = new ethers.BrowserProvider(window.ethereum)
-        const signer = await provider.getSigner()
-        const contract = new ethers.Contract(contractAddress, abi, signer)
-        
-        const tx = await contract.fund({ value: ethers.parseEther(ethAmount) })
-        
-        showMessage("Transaction submitted! Waiting for confirmation...", 'info')
-        
-        await tx.wait(1)
-        
-        showMessage(`Successfully funded ${ethAmount} ETH! 🎉`, 'success')
-        document.getElementById("ethAmount").value = ""
-        
-        await getBalance()
-      } catch (error) {
-        console.error(error)
-        showMessage("Funding failed: " + (error.reason || error.message), 'error')
-      } finally {
-        fundButton.innerHTML = " Fund"
-        fundButton.disabled = false
-      }
+        try {
+            const provider = new ethers.BrowserProvider(window.ethereum)
+            const signer = await provider.getSigner()
+            const contract = new ethers.Contract(contractAddress, abi, signer)
+
+            const tx = await contract.fund({ value: ethers.parseEther(amount) })
+            showMessage(`Transaction sent! Waiting for confirmation... <a href="https://sepolia.etherscan.io/tx/${tx.hash}" target="_blank">View TX</a>`, "info")
+            await tx.wait(1)
+
+            showMessage(`Funded ${amount} ETH successfully 🎉`, "success")
+            ethAmount.value = ""
+        } catch (error) {
+            showMessage(`Funding failed: ${error.message.substring(0, 100)}...`, "error")
+        } finally {
+            fundButton.innerHTML = "💸 Fund Project"
+            fundButton.disabled = false
+            await getBalance()
+        }
     }
 
     async function withdraw() {
-      try {
-        // Show loading spinner
-        withdrawButton.innerHTML = '<span class="spinner"></span>Processing...'
+        if (!currentAccount) return showMessage("Please connect your wallet first", "error")
+        
+        withdrawButton.innerHTML = `<span class="spinner"></span>Processing...`
         withdrawButton.disabled = true
-        clearMessage()
+        messageBox.innerHTML = "" 
 
-        const provider = new ethers.BrowserProvider(window.ethereum)
-        const signer = await provider.getSigner()
-        const contract = new ethers.Contract(contractAddress, abi, signer)
-        
-        const tx = await contract.withdraw()
-        
-        showMessage("Withdrawal submitted! Waiting for confirmation...", 'info')
-        
-        await tx.wait(1)
-        
-        showMessage("Funds withdrawn successfully! 💰", 'success')
-        
-        await getBalance()
-      } catch (error) {
-        console.error(error)
-        showMessage("Withdrawal failed: " + (error.reason || error.message), 'error')
-      } finally {
-        withdrawButton.innerHTML = " Withdraw (Owner)"
-        withdrawButton.disabled = !currentAccount || !(await isOwner())
-      }
+        try {
+            const provider = new ethers.BrowserProvider(window.ethereum)
+            const signer = await provider.getSigner()
+            const contract = new ethers.Contract(contractAddress, abi, signer)
+
+            const tx = await contract.withdraw()
+            showMessage(`Withdrawal TX sent! Waiting for confirmation... <a href="https://sepolia.etherscan.io/tx/${tx.hash}" target="_blank">View TX</a>`, "info")
+            await tx.wait(1)
+
+            showMessage("Withdrawal successful 💰 Funds sent to owner.", "success")
+        } catch (error) {
+            showMessage(`Withdrawal failed: ${error.message.substring(0, 100)}...`, "error")
+        } finally {
+            withdrawButton.innerHTML = "🔐 Withdraw Funds (Owner Only)"
+            withdrawButton.disabled = false
+            await getBalance()
+        }
     }
 
-    async function isOwner() {
-      try {
-        const provider = new ethers.BrowserProvider(window.ethereum)
-        const contract = new ethers.Contract(contractAddress, abi, provider)
-        const owner = await contract.getOwner()
-        return currentAccount && owner.toLowerCase() === currentAccount.toLowerCase()
-      } catch {
-        return false
-      }
+    async function checkOwner() {
+        try {
+            const provider = new ethers.BrowserProvider(window.ethereum)
+            const contract = new ethers.Contract(contractAddress, abi, provider)
+            const owner = await contract.getOwner()
+
+            const isOwner = currentAccount && currentAccount.toLowerCase() === owner.toLowerCase()
+            
+            withdrawButton.disabled = !isOwner
+            withdrawButton.style.display = isOwner ? 'block' : 'none'; // Toggle visibility
+
+        } catch (e) {
+            console.error("Could not check owner status:", e)
+        }
     }
 
     async function getBalance() {
-      try {
-        const provider = new ethers.BrowserProvider(window.ethereum)
-        const balance = await provider.getBalance(contractAddress)
-        contractBalance.textContent = parseFloat(ethers.formatEther(balance)).toFixed(4) + " ETH"
-      } catch (error) {
-        console.error("Error getting balance:", error)
-      }
+        try {
+            const provider = new ethers.BrowserProvider(window.ethereum)
+            const balance = await provider.getBalance(contractAddress)
+            const balanceEth = parseFloat(ethers.formatEther(balance))
+            
+            contractBalance.textContent = balanceEth.toFixed(4) + " ETH"
+            
+            // --- CALL PROGRESS BAR UPDATE ---
+            updateProgressBar(balanceEth)
+            
+        } catch (e) {
+            contractBalance.textContent = "Error"
+        }
+    }
+    
+    // Initial load checks
+    window.onload = () => {
+        // If MetaMask is installed and an account is already selected, try to connect on load
+        if(window.ethereum && window.ethereum.selectedAddress) {
+            connect();
+        } else {
+            getBalance(); // Always show the current contract balance and progress
+        }
     }
 
-    // Auto-refresh balance every 10 seconds if connected
-    setInterval(async () => {
-      if (currentAccount) {
-        await getBalance()
-      }
-    }, 10000)
-  </script>
+</script>
+
 </body>
 </html>
